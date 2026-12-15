@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import unittest
@@ -24,3 +25,19 @@ class WindowTests(unittest.TestCase):
             self.assertFalse(window.send_btn.isEnabled())
             self.assertEqual(len(window.flow.jobs), 1)
             window.close()
+
+    def test_only_preferences_survive(self):
+        from PySide6.QtCore import QSettings
+        with TemporaryDirectory() as name, patch.object(SessionFiles, "read", lambda self, key, default=None: default):
+            prefs = QSettings(str(Path(name) / "prefs.ini"), QSettings.Format.IniFormat)
+            files = SessionFiles(name)
+            with patch("PySide6.QtCore.QSettings", return_value=prefs):
+                first = DeskWindow(CommentWorkflow(files, State(files)))
+                first.delay_spin.setValue(12)
+                first.blacklist_edit.setText("private text")
+                first.close()
+                second = DeskWindow(CommentWorkflow(files, State(files)))
+                self.assertEqual(second.delay_spin.value(), 12)
+                self.assertEqual(second.blacklist_edit.text(), "")
+                self.assertEqual(prefs.allKeys(), ["delay"])
+                second.close()

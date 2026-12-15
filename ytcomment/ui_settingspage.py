@@ -60,7 +60,7 @@ class SettingsPage:
         actions.addWidget(self.action_button('Экспортировать историю', self.export_history))
         actions.addStretch()
         data.layout().addWidget(row)
-        data.layout().addWidget(label('После выхода остаются только профили и вход в Google. Экспорт JSON/CSV сохраняется без шифрования.', 'small'))
+        data.layout().addWidget(label('После выхода остаются только настройки, профили и вход в Google. Экспорт JSON/CSV сохраняется без шифрования.', 'small'))
         lay.addWidget(data)
         blocked = surface(padding=20)
         blocked.layout().addWidget(label('Чёрный список', 'section'))
@@ -78,3 +78,19 @@ class SettingsPage:
         lay.addWidget(blocked)
         lay.addWidget(label('YouTube Comment Desk ' + __version__ + ' · PySide6 / Fluent Widgets · API-публикация только после подтверждения.', 'small'))
 
+
+    def bind_preferences(self):
+        # Fixed allowlist. Text fields, selected videos and paths are excluded.
+        from PySide6.QtCore import QSettings
+        prefs = QSettings("YouTubeTools", "Desk")
+        def bind(name, widget, getter, setter, signal, kind=int):
+            try:
+                setter(prefs.value(name, getter(), type=kind))
+            except (ValueError, TypeError, OverflowError):
+                pass
+            signal.connect(lambda value: prefs.setValue(name, value))
+
+        for key, spin in [("budget", self.budget_spin), ("delay", self.delay_spin)]:
+            bind(key, spin, spin.value, spin.setValue, spin.valueChanged)
+        bind("interval", self.monitor_choice, self.monitor_choice.currentIndex,
+             self.monitor_choice.setCurrentIndex, self.monitor_choice.currentIndexChanged)

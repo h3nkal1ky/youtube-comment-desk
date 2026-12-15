@@ -88,6 +88,8 @@ class DeskWindow(PlanPage, Accounts, ResultsPage, SettingsPage, ResultActions, F
         self.addSubInterface(self.plan_page, FIF.HOME, 'Публикации')
         self.addSubInterface(self.history_page, FIF.HISTORY, 'Сеанс')
         self.addSubInterface(self.settings_page, FIF.SETTING, 'Настройки')
+        if not self.demo:
+            self.bind_preferences()
         self.setStyleSheet(self.styleSheet() + '\n' + STYLES)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.monitor_tick)
