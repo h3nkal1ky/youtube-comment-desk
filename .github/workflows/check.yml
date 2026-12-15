@@ -1,0 +1,20 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt coverage mypy ruff
+      - run: ruff check --select F821 ytcomment
+      - run: mypy --follow-imports=skip --ignore-missing-imports ytcomment/models.py ytcomment/session.py ytcomment/limits.py
+      - run: coverage run --source=ytcomment -m unittest discover -s tests
+      - run: coverage report
