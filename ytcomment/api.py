@@ -2,6 +2,7 @@
 import json
 import re
 import socket
+from socketserver import TCPServer
 import threading
 import time
 import webbrowser
@@ -70,7 +71,10 @@ class _LoopbackOAuthServer(WSGIServer):
         # Use the exclusive bind flag on Windows to avoid local port hijacking.
         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        super().server_bind()
+        # The endpoint is a numeric loopback address. Avoid slow reverse DNS.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+        self.setup_environ()
 
 
 class _OAuthCallback:

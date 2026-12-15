@@ -36,7 +36,7 @@ class OAuthCancellationTests(unittest.TestCase):
                 result['error'] = exc
         thread = threading.Thread(target=work, daemon=True)
         thread.start()
-        self.assertTrue(flow.ready.wait(3), 'OAuth listener did not start')
+        self.assertTrue(flow.ready.wait(3), f'OAuth listener did not start: {result.get("error")!r}')
         return thread, result
 
     def test_browser_closed_no_callback_cancel_releases_worker_quickly(self):
